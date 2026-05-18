@@ -1,0 +1,65 @@
+envs:
+  - name: PrimitiveSkill
+    n_envs: 8
+    data_source: primitive_skill_align
+    seed: [40001, 50000, 1]
+    max_turns: 3
+    response_length_per_turn: 512
+    config:
+      render_mode: vision
+      env_id: AlignTwoCube
+      max_actions_per_step: 2
+      workspace_grid_size: [12, 12]
+      prompt_format: grounding_worldmodeling
+
+  - name: PrimitiveSkill
+    n_envs: 8
+    data_source: primitive_skill_place
+    seed: [50001, 60000, 1]
+    max_turns: 3
+    response_length_per_turn: 512
+    config:
+      render_mode: vision
+      env_id: PlaceTwoCube
+      max_actions_per_step: 2
+      workspace_grid_size: [12, 12]
+      prompt_format: grounding_worldmodeling
+
+  - name: PrimitiveSkill
+    n_envs: 8
+    data_source: primitive_skill_drawer
+    seed: [60001, 70000, 1]
+    max_turns: 3
+    response_length_per_turn: 512
+    config:
+      render_mode: vision
+      env_id: PutAppleInDrawer
+      max_actions_per_step: 2
+      workspace_grid_size: [12, 12]
+      prompt_format: grounding_worldmodeling
+
+  - name: PrimitiveSkill
+    n_envs: 8
+    data_source: primitive_skill_stack
+    seed: [70001, 80000, 1]
+    max_turns: 3
+    response_length_per_turn: 512
+    config:
+      render_mode: vision
+      env_id: StackThreeCube
+      max_actions_per_step: 2
+      workspace_grid_size: [12, 12]
+      prompt_format: grounding_worldmodeling
+
+  - name: PrimitiveSkill
+    n_envs: 8
+    data_source: primitive_skill_swap
+    seed: [80001, 90000, 1]
+    max_turns: 4
+    response_length_per_turn: 512
+    config:
+      render_mode: vision
+      env_id: SwapTwoCube
+      max_actions_per_step: 2
+      workspace_grid_size: [12, 12]
+      prompt_format: grounding_worldmodeling

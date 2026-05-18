@@ -1,0 +1,98 @@
+{
+  "general_skills": [
+    {
+      "skill_id": "gen_001",
+      "title": "Plan Before Acting",
+      "principle": "Before pushing any box, mentally trace the full path from the box's current position to its target. Verify no irreversible state is created along the way.",
+      "when_to_apply": "At the start of each episode and before each push action"
+    },
+    {
+      "skill_id": "gen_002",
+      "title": "Preserve Free Space",
+      "principle": "Avoid pushing boxes into positions that block corridors or eliminate future maneuvering room. Keeping open space is more important than making immediate progress.",
+      "when_to_apply": "When choosing between multiple possible pushes"
+    },
+    {
+      "skill_id": "gen_003",
+      "title": "Solve Outer Boxes First",
+      "principle": "Prioritize boxes that are furthest from the center or near walls, as they have fewer push options and are more likely to become deadlocked.",
+      "when_to_apply": "When deciding which box to work on next"
+    },
+    {
+      "skill_id": "gen_004",
+      "title": "Check Reversibility",
+      "principle": "Before committing to a push, verify the resulting state can still be solved. Corner pushes and wall pushes are often irreversible.",
+      "when_to_apply": "Before every push action, especially near walls and corners"
+    },
+    {
+      "skill_id": "gen_005",
+      "title": "One Box At A Time",
+      "principle": "Focus on moving one box to its target before working on the next, unless doing so would block other boxes.",
+      "when_to_apply": "During multi-box levels when boxes don't interfere with each other"
+    }
+  ],
+  "task_specific_skills": {
+    "push_strategy": [
+      {
+        "skill_id": "ts_push_001",
+        "title": "Approach From Correct Side",
+        "principle": "To push a box in direction D, the agent must stand on the opposite side. Plan your approach path to reach the correct side without disturbing other boxes.",
+        "when_to_apply": "Before initiating any push sequence"
+      },
+      {
+        "skill_id": "ts_push_002",
+        "title": "Use Walls As Guides",
+        "principle": "Pushing a box along a wall is safe and predictable. Use walls as rails when the target is along the wall.",
+        "when_to_apply": "When the target position is adjacent to a wall"
+      }
+    ],
+    "deadlock_avoidance": [
+      {
+        "skill_id": "ts_dead_001",
+        "title": "Never Push Into Corners",
+        "principle": "A box pushed into a corner (where two walls meet) can never be moved again. This is the most common deadlock pattern.",
+        "when_to_apply": "Before any push that would place a box in a corner"
+      },
+      {
+        "skill_id": "ts_dead_002",
+        "title": "Avoid Box Clusters",
+        "principle": "Two or more boxes pushed against each other along a wall create a mutual deadlock. Keep boxes separated when possible.",
+        "when_to_apply": "When a push would place a box adjacent to another box along a wall"
+      }
+    ],
+    "path_planning": [
+      {
+        "skill_id": "ts_path_001",
+        "title": "Clear Path First",
+        "principle": "If the straight-line path from box to target is blocked, first clear the blocking elements or find an alternative route.",
+        "when_to_apply": "When the direct push path is obstructed"
+      },
+      {
+        "skill_id": "ts_path_002",
+        "title": "Minimize Total Moves",
+        "principle": "Prefer push sequences that minimize the total number of player moves, not just box moves. Shorter paths reduce error risk.",
+        "when_to_apply": "When choosing between equivalent push strategies"
+      }
+    ]
+  },
+  "common_mistakes": [
+    {
+      "mistake_id": "cm_001",
+      "description": "Pushing a box into an irreversible corner position",
+      "why_it_happens": "The agent focuses on moving the box closer to the target without checking if the resulting position is a deadlock.",
+      "how_to_avoid": "Before every push, verify the destination is not a corner or a wall-pair that would trap the box."
+    },
+    {
+      "mistake_id": "cm_002",
+      "description": "Blocking own access to other boxes",
+      "why_it_happens": "The agent moves one box without considering how it affects reachability of other boxes.",
+      "how_to_avoid": "After each push, mentally check whether all remaining boxes are still reachable from at least one pushable side."
+    },
+    {
+      "mistake_id": "cm_003",
+      "description": "Repeatedly pushing the same box back and forth",
+      "why_it_happens": "The agent lacks a clear plan and reacts greedily to the nearest-seeming improvement.",
+      "how_to_avoid": "Commit to a plan for each box and track progress. If no progress in 3 moves, re-evaluate the strategy."
+    }
+  ]
+}

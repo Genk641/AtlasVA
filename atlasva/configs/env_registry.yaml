@@ -1,0 +1,14 @@
+env_registry:
+  # Local environments
+  Sokoban: atlasva.envs.sokoban.sokoban_env.Sokoban
+  FrozenLake: atlasva.envs.frozenlake.frozenlake_env.FrozenLake
+
+  # Remote environment client (generic, reusable for any remote env)
+  RemoteEnv: atlasva.envs_remote.GymImageEnvClient
+
+  # Navigation (local, for testing; in production use RemoteEnv + navigation server)
+  Navigation: atlasva.envs.navigation.navigation_env.NavigationEnv
+
+  # PrimitiveSkill (ManiSkill-based robot manipulation; requires mani_skill assets)
+  PrimitiveSkill: atlasva.envs.primitive_skill.primitive_skill_env.PrimitiveSkill
+

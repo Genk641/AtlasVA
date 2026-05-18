@@ -1,0 +1,17 @@
+envs:
+  - name: RemoteEnv
+    n_envs: 8
+    data_source: primitive_skill_swap
+    seed: [40001, 50000, 1]
+    max_turns: 4
+    response_length_per_turn: 512
+    config:
+      base_urls: ["http://10.0.2.166:8037", "http://10.0.2.166:8038", "http://10.0.2.166:8039"]
+      timeout: 500.0
+      retries: 3
+      backoff: 2.0
+      render_mode: vision
+      env_id: SwapTwoCube
+      max_actions_per_step: 2
+      workspace_grid_size: [12, 12]
+      prompt_format: grounding_worldmodeling

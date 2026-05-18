@@ -1,0 +1,79 @@
+{
+  "general_skills": [
+    {
+      "skill_id": "ps_gen_001",
+      "title": "Ground Objects To Coordinates",
+      "principle": "Use the image to identify object colors and roles, then match each object to the provided 3D coordinate list before choosing actions.",
+      "when_to_apply": "At the start of every PrimitiveSkill episode"
+    },
+    {
+      "skill_id": "ps_gen_002",
+      "title": "Respect Workspace Limits",
+      "principle": "All pick, place, and push coordinates must stay within the provided x, y, and z workspace limits. Clip or choose safe target coordinates when uncertain.",
+      "when_to_apply": "Whenever generating numeric robot action coordinates"
+    },
+    {
+      "skill_id": "ps_gen_003",
+      "title": "Place Above The Object",
+      "principle": "When placing onto another object or into a container, use a z coordinate high enough to account for object volume and avoid collision.",
+      "when_to_apply": "For stack, place, and drawer insertion actions"
+    },
+    {
+      "skill_id": "ps_gen_004",
+      "title": "Predict The Post Action State",
+      "principle": "Before answering, predict where each manipulated object will be after the proposed pick/place/push sequence and check that it satisfies the instruction.",
+      "when_to_apply": "When using world modeling prompt formats"
+    }
+  ],
+  "task_specific_skills": {
+    "align": [
+      {
+        "skill_id": "ps_align_001",
+        "title": "Align X Coordinates",
+        "principle": "For y-axis alignment tasks, move cubes so their x coordinates are close to the requested target, often x=0 within tolerance, while preserving their y positions when possible.",
+        "when_to_apply": "When the instruction asks to align cubes in the y-axis"
+      }
+    ],
+    "place": [
+      {
+        "skill_id": "ps_place_001",
+        "title": "Move The Correct Cube To Target",
+        "principle": "Identify the target marker and the requested cube, then pick the cube at its current center and place it at the target x/y with a safe z height.",
+        "when_to_apply": "When placing cubes on left or right targets"
+      }
+    ],
+    "stack": [
+      {
+        "skill_id": "ps_stack_001",
+        "title": "Stack Bottom To Top",
+        "principle": "For multi-cube stacking, complete the lower stack first and then place the next cube above the current top cube using a larger z coordinate.",
+        "when_to_apply": "When stacking multiple cubes"
+      }
+    ],
+    "drawer": [
+      {
+        "skill_id": "ps_drawer_001",
+        "title": "Insert Then Close Drawer",
+        "principle": "For drawer tasks, first place the object inside the drawer region with a safe z coordinate, then push the drawer handle or drawer location in the closing direction.",
+        "when_to_apply": "When the instruction asks to put an object in the drawer and close it"
+      }
+    ]
+  },
+  "common_mistakes": [
+    {
+      "mistake_id": "ps_mis_001",
+      "description": "Using the wrong coordinate because object colors were not grounded to the image.",
+      "how_to_avoid": "First describe which coordinate belongs to each visible object before issuing actions."
+    },
+    {
+      "mistake_id": "ps_mis_002",
+      "description": "Placing with z too low, causing collision or failed stacking.",
+      "how_to_avoid": "Use a higher z value for place actions, especially when placing on cubes or into drawers."
+    },
+    {
+      "mistake_id": "ps_mis_003",
+      "description": "Stopping after a partial subgoal in multi-stage tasks.",
+      "how_to_avoid": "Use up to two actions per turn and continue until all required subgoals are completed."
+    }
+  ]
+}

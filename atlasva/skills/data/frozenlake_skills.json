@@ -1,0 +1,98 @@
+{
+  "general_skills": [
+    {
+      "skill_id": "gen_001",
+      "title": "Map Hazards First",
+      "principle": "Before moving, identify all hole positions on the grid. Build a mental map of safe tiles versus dangerous tiles.",
+      "when_to_apply": "At the start of each episode when the grid layout is revealed"
+    },
+    {
+      "skill_id": "gen_002",
+      "title": "Account For Slippery Ice",
+      "principle": "On slippery surfaces, the agent may slide past the intended tile. Always consider the worst-case slide direction and plan for it.",
+      "when_to_apply": "Before every move action on a slippery grid"
+    },
+    {
+      "skill_id": "gen_003",
+      "title": "Prefer Safe Detours",
+      "principle": "A longer path that avoids holes is better than a shorter path that risks falling. Prioritize safety over efficiency.",
+      "when_to_apply": "When the shortest path passes adjacent to one or more holes"
+    },
+    {
+      "skill_id": "gen_004",
+      "title": "Track Current Position",
+      "principle": "After each move, re-confirm your position on the grid. Slippery slides can change your position unexpectedly.",
+      "when_to_apply": "After every action, especially on slippery tiles"
+    },
+    {
+      "skill_id": "gen_005",
+      "title": "Use Grid Boundaries",
+      "principle": "Grid edges act as natural stops for sliding. Moving toward a boundary can be used to control exact stopping position.",
+      "when_to_apply": "When you need precise positioning on a slippery grid"
+    }
+  ],
+  "task_specific_skills": {
+    "safe_navigation": [
+      {
+        "skill_id": "ts_nav_001",
+        "title": "One Step Safety Check",
+        "principle": "Before each move, check whether the immediate next tile (and the slide endpoint) are safe. If either is a hole, choose a different direction.",
+        "when_to_apply": "Before every movement action"
+      },
+      {
+        "skill_id": "ts_nav_002",
+        "title": "Build Safe Corridors",
+        "principle": "Identify connected sequences of safe tiles that form corridors from start to goal. Stick to these corridors.",
+        "when_to_apply": "During initial planning phase"
+      }
+    ],
+    "risk_assessment": [
+      {
+        "skill_id": "ts_risk_001",
+        "title": "Evaluate Hole Proximity",
+        "principle": "Tiles adjacent to holes are high-risk, especially on slippery surfaces. Assign higher cost to paths near holes.",
+        "when_to_apply": "When evaluating candidate paths"
+      },
+      {
+        "skill_id": "ts_risk_002",
+        "title": "Worst-Case Slide Analysis",
+        "principle": "For each move on a slippery tile, consider where you would end up if you slide the maximum distance. If that endpoint is a hole, do not make the move.",
+        "when_to_apply": "Before any move on slippery ice"
+      }
+    ],
+    "goal_approach": [
+      {
+        "skill_id": "ts_goal_001",
+        "title": "Align Then Approach",
+        "principle": "First align on one axis with the goal (row or column), then approach along the other axis. This reduces the complexity to two straight-line segments.",
+        "when_to_apply": "When planning the overall path to the goal"
+      },
+      {
+        "skill_id": "ts_goal_002",
+        "title": "Final Approach Caution",
+        "principle": "When within 1-2 tiles of the goal, be extra careful about slides. A slide past the goal might land you in a hole.",
+        "when_to_apply": "When adjacent or near-adjacent to the goal tile"
+      }
+    ]
+  },
+  "common_mistakes": [
+    {
+      "mistake_id": "cm_001",
+      "description": "Moving directly toward the goal without checking for holes in the path",
+      "why_it_happens": "Greedy strategy that minimizes distance without considering obstacles.",
+      "how_to_avoid": "Always trace the full path (including slide endpoints) before committing to a direction."
+    },
+    {
+      "mistake_id": "cm_002",
+      "description": "Forgetting about slippery movement and overshooting into a hole",
+      "why_it_happens": "The agent treats each tile as a single step, ignoring the sliding mechanic.",
+      "how_to_avoid": "On slippery grids, always compute the slide endpoint, not just the immediate next tile."
+    },
+    {
+      "mistake_id": "cm_003",
+      "description": "Getting stuck in a loop by alternating between two positions",
+      "why_it_happens": "The agent has no memory of recent positions and keeps choosing the same 'locally optimal' move.",
+      "how_to_avoid": "Track visited positions and avoid revisiting the same tile within the last 3-4 moves."
+    }
+  ]
+}

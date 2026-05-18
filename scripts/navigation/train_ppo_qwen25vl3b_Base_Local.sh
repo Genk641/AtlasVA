@@ -1,0 +1,126 @@
+#!/bin/bash
+# ---------------------------------------------------------------
+# AtlasVA-Base baseline for Navigation (Qwen2.5-VL-3B)
+# LOCAL rendering via AI2-THOR CloudRendering (EGL).
+#
+# No remote environment server needed.
+# Requires: NVIDIA GPU driver with EGL support (libEGL_nvidia.so.0).
+# ---------------------------------------------------------------
+
+set -x
+
+# ===================== EGL / headless rendering setup =====================
+export EGL_PLATFORM=device
+export PYOPENGL_PLATFORM=egl
+export MUJOCO_GL=egl
+
+# Verify EGL is available before training
+python3 -c "
+import ctypes, sys
+ok = True
+for name in ['libEGL.so.1', 'libEGL_nvidia.so.0']:
+    try:
+        ctypes.CDLL(name)
+        print('  OK:', name)
+    except OSError as e:
+        print('FAIL:', name, e)
+        ok = False
+if not ok:
+    print('EGL libraries missing. Install with:')
+    print('  sudo apt-get install -y libegl1-mesa-dev libegl1 libglvnd-dev')
+    print('  (libEGL_nvidia.so.0 comes with the NVIDIA driver)')
+    sys.exit(1)
+print('EGL check passed.')
+" || exit 1
+
+# ===================== Training config =====================
+export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+export WANDB_SILENT=true
+
+PROJECT_NAME="atlasva_base_navigation_local"
+EXPERIMENT_NAME="ppo_qwen25vl3b_base_local"
+
+BASEDIR=$(pwd)
+SCRIPTDIR=$(dirname "$0")
+EXPERIMENT_DIR=${BASEDIR}/exps/${PROJECT_NAME}/${EXPERIMENT_NAME}
+SAVE_CHECKPOINT_DIR=${EXPERIMENT_DIR}/verl_checkpoints
+DATASET_TRAIN=${SCRIPTDIR}/train_navigation_local.yaml
+DATASET_VAL=${SCRIPTDIR}/val_navigation_local.yaml
+agent_loop_config_path=${BASEDIR}/atlasva/configs/agent.yaml
+MODEL_ID=Qwen/Qwen2.5-VL-3B-Instruct
+LOCAL_MODEL_PATH="${QWEN25_VL_3B_LOCAL_PATH:-$HOME/data/VLM/Qwen/models/Qwen2.5-VL-3B-Instruct}"
+if [ -f "${LOCAL_MODEL_PATH}/config.json" ]; then
+    REF_MODEL_PATH="${LOCAL_MODEL_PATH}"
+    export HF_HUB_OFFLINE=1
+    export TRANSFORMERS_OFFLINE=1
+else
+    REF_MODEL_PATH="${MODEL_ID}"
+fi
+mkdir -p ${EXPERIMENT_DIR}
+
+# ===================== PPO Training =====================
+PYTHONUNBUFFERED=1 python3 -m atlasva.main_ppo \
+    --config-path=${BASEDIR}/atlasva/configs \
+    --config-name='atlasva_multiturn' \
+    data.train_files=${DATASET_TRAIN} \
+    data.val_files=${DATASET_VAL} \
+    data.train_batch_size=128 \
+    algorithm.adv_estimator=gae \
+    algorithm.kl_ctrl.kl_coef=0.0 \
+    actor_rollout_ref.model.path=${REF_MODEL_PATH} \
+    actor_rollout_ref.model.use_remove_padding=True \
+    actor_rollout_ref.model.use_fused_kernels=True \
+    actor_rollout_ref.actor.optim.lr=1e-6 \
+    actor_rollout_ref.actor.ppo_mini_batch_size=32 \
+    actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 \
+    actor_rollout_ref.actor.use_kl_loss=False \
+    actor_rollout_ref.actor.kl_loss_coef=0.0 \
+    actor_rollout_ref.actor.kl_loss_type=low_var_kl \
+    actor_rollout_ref.actor.entropy_coeff=0.0 \
+    actor_rollout_ref.actor.checkpoint.save_contents=['model','hf_model','optimizer','extra'] \
+    actor_rollout_ref.actor.ulysses_sequence_parallel_size=1 \
+    actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 \
+    actor_rollout_ref.rollout.tensor_model_parallel_size=1 \
+    actor_rollout_ref.rollout.name=vllm \
+    actor_rollout_ref.rollout.mode=async \
+    actor_rollout_ref.rollout.n=1 \
+    actor_rollout_ref.rollout.max_num_batched_tokens=16384 \
+    actor_rollout_ref.rollout.gpu_memory_utilization=0.65 \
+    actor_rollout_ref.rollout.enforce_eager=True \
+    actor_rollout_ref.rollout.free_cache_engine=True \
+    actor_rollout_ref.rollout.enable_chunked_prefill=True \
+    '+actor_rollout_ref.rollout.engine_kwargs.vllm.mm-processor-cache-gb=0' \
+    actor_rollout_ref.actor.fsdp_config.param_offload=True \
+    actor_rollout_ref.actor.fsdp_config.optimizer_offload=True \
+    actor_rollout_ref.model.enable_gradient_checkpointing=True \
+    actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 \
+    actor_rollout_ref.ref.fsdp_config.param_offload=True \
+    actor_rollout_ref.rollout.multi_turn.enable=True \
+    actor_rollout_ref.rollout.agent.agent_loop_config_path=$agent_loop_config_path \
+    actor_rollout_ref.rollout.disable_log_stats=False \
+    trainer.critic_warmup=0 \
+    trainer.logger=['console','wandb'] \
+    trainer.val_before_train=True \
+    trainer.n_gpus_per_node=8 \
+    trainer.nnodes=1 \
+    trainer.save_freq=100 \
+    trainer.test_freq=20 \
+    trainer.project_name=${PROJECT_NAME} \
+    trainer.experiment_name=${EXPERIMENT_NAME} \
+    trainer.default_local_dir=${SAVE_CHECKPOINT_DIR} \
+    trainer.validation_data_dir=${EXPERIMENT_DIR}/validation \
+    trainer.rollout_data_dir=${EXPERIMENT_DIR}/rollout_data \
+    trainer.log_val_generations=0 \
+    data.max_prompt_length=3000 \
+    data.max_response_length=10000 \
+    critic.optim.lr=1e-5 \
+    critic.model.use_remove_padding=True \
+    critic.model.path=${REF_MODEL_PATH} \
+    critic.model.enable_gradient_checkpointing=True \
+    critic.ppo_micro_batch_size_per_gpu=1 \
+    critic.model.fsdp_config.param_offload=True \
+    critic.model.fsdp_config.optimizer_offload=True \
+    trainer.total_training_steps=400 \
+    skill_system.enable=False \
+    visual_skill_system.enable=False 2>&1 | \
+    tee ${EXPERIMENT_DIR}/${PROJECT_NAME}_${EXPERIMENT_NAME}.log >(tee ${BASEDIR}/${PROJECT_NAME}_${EXPERIMENT_NAME}.log >/dev/null)

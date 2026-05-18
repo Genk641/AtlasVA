@@ -1,0 +1,14 @@
+envs:
+  - name: RemoteEnv
+    n_envs: 2000
+    data_source: navigation
+    seed: [0, 2000, 1]
+    max_turns: 30
+    response_length_per_turn: 512
+    config:
+      base_urls: ["http://10.0.2.166:8036"]
+      timeout: 300.0
+      retries: 3
+      backoff: 2.0
+      eval_set: "base_train"
+      prompt_format: "wm"

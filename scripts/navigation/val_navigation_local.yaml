@@ -1,0 +1,11 @@
+envs:
+  - name: Navigation
+    n_envs: 50
+    data_source: navigation
+    seed: [0, 50, 1]
+    max_turns: 30
+    response_length_per_turn: 512
+    config:
+      eval_set: "base"
+      prompt_format: "wm"
+      gpu_device: 0
