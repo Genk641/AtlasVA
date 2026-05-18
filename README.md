@@ -1,4 +1,4 @@
-# <img src="logo/logo.png" alt="AtlasVA logo" width="36" align="center"> AtlasVA: Visual Skill Memory for VLM Agents
+# <img src="logo/logo.png" alt="AtlasVA logo" width="36" align="center"> AtlasVA: Self-Evolving Visual Skill Memory for Teacher-Free VLM Agents
 
 Welcome to the official repository for **AtlasVA**! 🚀
 
