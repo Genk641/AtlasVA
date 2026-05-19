@@ -1,4 +1,5 @@
 # <img src="logo/logo.png" alt="AtlasVA logo" width="36" align="center"> AtlasVA: Self-Evolving Visual Skill Memory for Teacher-Free VLM Agents
+[![arXiv](https://img.shields.io/badge/arXiv-2605.17933-red?style=flat&logo=arxiv)](https://arxiv.org/abs/2605.17933) [![Website](https://img.shields.io/badge/Project-Homepage-blue?style=flat&logo=github)](https://wangpan-ustc.github.io/AtlasvaWeb)
 
 Welcome to the official repository for **AtlasVA**! 🚀
 
